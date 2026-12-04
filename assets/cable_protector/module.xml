@@ -1,0 +1,19 @@
+<mujoco model="Cable protector - single 700 mm module">
+  <asset>
+    <mesh name="cp_housing" file="housing.obj"/>
+    <mesh name="cp_lid" file="lid.obj"/>
+    <mesh name="cp_tread" file="tread.obj"/>
+    <!-- A single convex external contact surface; x is the walking direction. -->
+    <mesh name="cp_hull" vertex="-.348 -.350 0  .348 -.350 0  .348 .350 0  -.348 .350 0
+                                -.180 -.350 .087  .180 -.350 .087  .180 .350 .087  -.180 .350 .087"/>
+  </asset>
+  <worldbody>
+    <body name="cable_protector">
+      <geom name="housing" type="mesh" mesh="cp_housing" group="2" contype="0" conaffinity="0" density="0" rgba=".105 .118 .126 1"/>
+      <geom name="lid" type="mesh" mesh="cp_lid" group="2" contype="0" conaffinity="0" density="0" rgba=".96 .57 .025 1"/>
+      <geom name="tread" type="mesh" mesh="cp_tread" group="2" contype="0" conaffinity="0" density="0" rgba=".82 .46 .025 1"/>
+      <geom name="protector_contact" type="mesh" mesh="cp_hull" group="3"
+            friction=".85 .005 .0001" priority="2" rgba=".12 .67 .65 1"/>
+    </body>
+  </worldbody>
+</mujoco>

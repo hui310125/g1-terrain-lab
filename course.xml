@@ -1,0 +1,35 @@
+<mujoco model="G1 industrial passage">
+  <include file="vendor/g1_12dof.xml"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <visual>
+    <global azimuth="126" elevation="-13" offwidth="800" offheight="520"/>
+    <headlight diffuse=".6 .6 .6" ambient=".35 .35 .35"/>
+    <map znear=".015" zfar="30"/>
+  </visual>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1=".36 .53 .62" rgb2=".85 .88 .85" width="128" height="768"/>
+    <texture name="tiles" type="2d" builtin="checker" rgb1=".28 .37 .40" rgb2=".32 .42 .45" width="128" height="128"/>
+    <material name="concrete" texture="tiles" texrepeat="2 2" texuniform="true"/>
+  </asset>
+  <worldbody>
+    <light pos="0 -2 4" dir=".2 .4 -1" directional="true"/>
+    <geom name="surround" type="plane" size="14 12 .05" pos="0 0 -.16" rgba=".19 .25 .28 1"/>
+    <!-- Adjacent load-bearing panels, all flush at z=0. -->
+    <geom name="approach" type="box" pos="-.75 0 -.075" size="2.25 1.6 .075" material="concrete"/>
+    <geom name="insert" type="box" pos="1.95 0 -.075" size=".45 1.6 .075" priority="2" friction=".4 .005 .0001" rgba=".12 .48 .50 1"/>
+    <geom name="exit" type="box" pos="3.7 0 -.075" size="1.3 1.6 .075" material="concrete"/>
+    <!-- Mocap places the fixtures at reset; they remain stationary during the episode. -->
+    <body name="gate_left" mocap="true" pos="1.22 1.23 .26">
+      <geom name="barrier_left" type="box" size=".07 .60 .26" rgba=".94 .54 .13 1"/>
+      <site type="box" pos="-.071 0 .11" size=".002 .60 .025" rgba=".19 .22 .24 1"/>
+    </body>
+    <body name="gate_right" mocap="true" pos="1.22 -.69 .26">
+      <geom name="barrier_right" type="box" size=".07 .60 .26" rgba=".94 .54 .13 1"/>
+      <site type="box" pos="-.071 0 .11" size=".002 .60 .025" rgba=".19 .22 .24 1"/>
+    </body>
+    <body name="sill" mocap="true" pos="1.76 0 -.03">
+      <geom name="threshold" type="box" size=".065 1.6 .045" priority="2" friction=".85 .005 .0001" rgba=".84 .55 .17 1"/>
+    </body>
+    <site name="finish" type="box" pos="2.65 0 .001" size=".018 1.6 .001" rgba=".85 .95 .85 1"/>
+  </worldbody>
+</mujoco>
