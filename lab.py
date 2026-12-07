@@ -183,13 +183,16 @@ def profile_test(folder, output):
 PROTECTOR_SURFACES = {"cable-ramp": "ramp", "cable-step": "step"}
 
 
-def demo(folder, seed, policy, output=None, surface="nominal", observation="clean", height_mm=80):
+def demo(folder, seed, policy, output=None, surface="nominal", observation="clean", height_mm=80, ppo_checkpoint=None):
     import mujoco.viewer
     part = Protector(PROTECTOR_SURFACES[surface], height_mm/1000) if surface in PROTECTOR_SURFACES else None
     task, gait = Passage(part), load_gait()
     navigator = {"straight": straight, "expert": expert}.get(policy)
     if navigator is None:
         navigator = load_nav(folder)
+    if policy == "ppo":
+        from ppo import Navigator, load_network
+        navigator = Navigator(navigator, load_network(ppo_checkpoint or folder/"ppo"/"residual.pt"))
     if observation != "clean":
         stream = ObservationStream(CASES[observation], task.model.opt.timestep * DECIMATION)
         policy_fn = navigator
@@ -237,7 +240,8 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=["demo", "collect", "train", "eval", "stress", "observation-test", "profile-test", "gif"], nargs="?", default="demo")
     parser.add_argument("--folder", type=Path, help="Artifact directory (evidence for demo/gif/observation-test/profile-test by default)")
     parser.add_argument("--seed", type=int, default=1000)
-    parser.add_argument("--policy", choices=["straight", "expert", "learned"], default="learned")
+    parser.add_argument("--policy", choices=["straight", "expert", "learned", "ppo"], default="learned")
+    parser.add_argument("--ppo-checkpoint", type=Path, help="Override the PPO weights for demo/gif")
     parser.add_argument("--surface", choices=[*SURFACES, *PROTECTOR_SURFACES], default="nominal")
     parser.add_argument("--height-mm", type=int, choices=[40, 80, 87], help="Cable protector height for demo/gif (default 80 mm)")
     parser.add_argument("--observation", choices=CASES, default="clean", help="Navigation observation in demo/gif")
@@ -252,7 +256,7 @@ if __name__ == "__main__":
             name += "-" + args.observation
         if args.surface in PROTECTOR_SURFACES:
             name += f"-{args.height_mm or 80}mm"
-        demo(folder, args.seed, args.policy, folder/(name+".gif") if args.mode == "gif" else None, args.surface, args.observation, args.height_mm or 80)
+        demo(folder, args.seed, args.policy, folder/(name+".gif") if args.mode == "gif" else None, args.surface, args.observation, args.height_mm or 80, args.ppo_checkpoint)
     elif args.mode == "profile-test":
         profile_test(folder, args.out or ROOT/"runs"/"protector_profiles.csv")
     elif args.mode == "observation-test":
